@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">APK Forge</string>
+    <string name="app_subtitle">Editor Ekstensi APK, Manifes &amp; Dekompiler DEX</string>
+    <string name="nav_apk">Arsip &amp; Ekstensi</string>
+    <string name="nav_manifest">Manifes XML</string>
+    <string name="nav_dex">Dekompiler DEX</string>
+    <string name="nav_guide">Fungsi DEX</string>
+    <string name="action_pick_apk">Pilih File APK / DEX</string>
+    <string name="action_load_self_apk">Inspeksi APK Sendiri</string>
+    <string name="action_export_archive">Ekspor &amp; Ubah Ekstensi</string>
+    <string name="action_ai_audit">Audit AI</string>
+    <string name="action_ai_deep_think">Deep Thinking (Carbon)</string>
+    <string name="action_ai_fast">Penjelasan Kilat</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "APK Forge",
+  "description": "Inspector and editor for APK archives, binary AndroidManifest.xml, and DEX bytecode decompilation with Gemini AI analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
