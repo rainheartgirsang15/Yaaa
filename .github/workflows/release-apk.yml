@@ -63,12 +63,12 @@ jobs:
           else
             echo "No production signing secrets found; generating temporary CI keystore (alias: upload)."
             keytool -genkeypair -v -keystore "${{ runner.temp }}/ci-upload-key.jks" \
-              -storepass ci_store_pass -alias upload -keypass ci_key_pass \
+              -storepass ci_keystore_pass -alias upload -keypass ci_keystore_pass \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=APK Forge CI,O=APKForge,C=ID"
             echo "KEYSTORE_PATH=${{ runner.temp }}/ci-upload-key.jks" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=ci_store_pass" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=ci_key_pass" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=ci_keystore_pass" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=ci_keystore_pass" >> "$GITHUB_ENV"
             echo "signing_mode=ci-ephemeral" >> "$GITHUB_OUTPUT"
           fi
 

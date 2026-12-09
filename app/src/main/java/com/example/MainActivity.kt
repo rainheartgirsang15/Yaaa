@@ -16,13 +16,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Help
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FolderZip
-import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FolderZip
-import androidx.compose.material.icons.rounded.Help
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,8 +95,8 @@ private val FORGE_DESTINATIONS = listOf(
     ForgeDestination(
         route = ROUTE_GUIDE,
         label = "Fungsi DEX",
-        selectedIcon = Icons.Rounded.Help,
-        unselectedIcon = Icons.Outlined.HelpOutline
+        selectedIcon = Icons.AutoMirrored.Rounded.Help,
+        unselectedIcon = Icons.AutoMirrored.Outlined.HelpOutline
     )
 )
 

@@ -130,8 +130,7 @@ object ApkArchiveManager {
         val sortedDex = dexFiles.sortedWith(compareBy<String> { it.length }.thenBy { it })
         var parsedManifest: AxmlDocument? = null
         var manifestPlainXml: String? = null
-        if (manifestBytes != null) {
-            val raw = manifestBytes!!
+        manifestBytes?.let { raw ->
             val isPlainXml = raw.size > 5 && raw[0] == '<'.code.toByte()
             if (isPlainXml) {
                 manifestPlainXml = raw.toString(Charsets.UTF_8)
