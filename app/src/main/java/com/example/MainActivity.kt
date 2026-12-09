@@ -127,6 +127,14 @@ fun ApkForgeApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    val getContentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.openUri(context, uri)
+        }
+    }
+
     val openDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -230,16 +238,8 @@ fun ApkForgeApp(
                         composable(ROUTE_ARCHIVE) {
                             ArchiveScreen(
                                 uiState = uiState,
-                                onPickFile = {
-                                    openDocumentLauncher.launch(
-                                        arrayOf(
-                                            "application/vnd.android.package-archive",
-                                            "application/zip",
-                                            "application/octet-stream",
-                                            "*/*"
-                                        )
-                                    )
-                                },
+                                onPickFile = { getContentLauncher.launch("*/*") },
+                                onPickDocument = { openDocumentLauncher.launch(arrayOf("*/*")) },
                                 onLoadSelfApk = { viewModel.loadSelfApk(context) },
                                 onTargetBaseNameChange = viewModel::updateTargetBaseName,
                                 onTargetExtensionChange = viewModel::updateTargetExtension,

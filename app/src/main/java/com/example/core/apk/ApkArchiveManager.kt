@@ -27,14 +27,42 @@ data class LoadedApkWorkspace(
 object ApkArchiveManager {
 
     suspend fun loadFromUri(context: Context, uri: Uri): LoadedApkWorkspace = withContext(Dispatchers.IO) {
-        val displayName = resolveDisplayName(context, uri) ?: "package.apk"
+        val displayName = runCatching { resolveDisplayName(context, uri) }.getOrNull() ?: "package.apk"
         val cacheDir = File(context.cacheDir, "apk_workspace").apply { mkdirs() }
         val tempFile = File(cacheDir, "active_workspace.bin")
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(tempFile).use { output ->
-                input.copyTo(output)
+
+        try {
+            val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+                true
+            } ?: false
+
+            if (!copied) {
+                context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                    FileInputStream(pfd.fileDescriptor).use { input ->
+                        FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+                    }
+                } ?: error("Gagal membuka berkas dari URI: $uri")
             }
-        } ?: error("Gagal membaca berkas dari penyimpanan.")
+        } catch (e: SecurityException) {
+            val msg = e.message.orEmpty()
+            if (msg.contains("has no access to content://media/") || msg.contains("externalstorage")) {
+                error(
+                    "Sistem Android memblokir akses ke folder virtual Media/Terbaru ($msg). " +
+                        "Gunakan tombol 'File Saya' atau pilih file langsung dari folder Penyimpanan Internal / Download (bukan tab Terbaru)."
+                )
+            }
+            throw e
+        } catch (e: Exception) {
+            val msg = e.message.orEmpty()
+            if (msg.contains("has no access to content://media/")) {
+                error(
+                    "Sistem Android memblokir akses ke URI media tersebut. " +
+                        "Silakan pilih file langsung lewat menu File Saya / Download (bukan dari kategori Terbaru)."
+                )
+            }
+            throw e
+        }
 
         parseWorkspaceFile(tempFile, displayName, isSelfApk = false)
     }

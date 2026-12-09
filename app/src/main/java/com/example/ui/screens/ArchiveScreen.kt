@@ -79,6 +79,7 @@ import com.example.ui.theme.LocalForgeSyntaxColors
 fun ArchiveScreen(
     uiState: ApkForgeUiState,
     onPickFile: () -> Unit,
+    onPickDocument: () -> Unit,
     onLoadSelfApk: () -> Unit,
     onTargetBaseNameChange: (String) -> Unit,
     onTargetExtensionChange: (String) -> Unit,
@@ -123,6 +124,7 @@ fun ArchiveScreen(
                 HeroFileLoaderCard(
                     uiState = uiState,
                     onPickFile = onPickFile,
+                    onPickDocument = onPickDocument,
                     onLoadSelfApk = onLoadSelfApk
                 )
             }
@@ -345,6 +347,7 @@ fun ArchiveScreen(
 private fun HeroFileLoaderCard(
     uiState: ApkForgeUiState,
     onPickFile: () -> Unit,
+    onPickDocument: () -> Unit,
     onLoadSelfApk: () -> Unit
 ) {
     val primary = MaterialTheme.colorScheme.primary
@@ -431,7 +434,7 @@ private fun HeroFileLoaderCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
                         onClick = onPickFile,
@@ -440,8 +443,16 @@ private fun HeroFileLoaderCard(
                             .testTag("pick_apk_button")
                     ) {
                         Icon(Icons.Rounded.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Pilih File", maxLines = 1)
+                        Spacer(Modifier.width(6.dp))
+                        Text("File Saya", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onPickDocument,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("pick_document_button")
+                    ) {
+                        Text("Dokumen", maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = onLoadSelfApk,
@@ -449,9 +460,9 @@ private fun HeroFileLoaderCard(
                             .weight(1f)
                             .testTag("load_self_apk_button")
                     ) {
-                        Icon(Icons.Rounded.Android, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("APK Sendiri", maxLines = 1)
+                        Icon(Icons.Rounded.Android, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("APK Ini", maxLines = 1)
                     }
                 }
             }
