@@ -27,10 +27,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -41,6 +43,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,6 +84,7 @@ fun ArchiveScreen(
     onPickFile: () -> Unit,
     onPickDocument: () -> Unit,
     onLoadSelfApk: () -> Unit,
+    onDismissFileError: () -> Unit,
     onTargetBaseNameChange: (String) -> Unit,
     onTargetExtensionChange: (String) -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -136,12 +140,27 @@ fun ArchiveScreen(
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = uiState.fileError,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(14.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                text = uiState.fileError,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = onDismissFileError,
+                                modifier = Modifier.testTag("dismiss_file_error_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Tutup pesan error",
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -432,38 +451,52 @@ private fun HeroFileLoaderCard(
                     }
                 }
 
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
-                        onClick = onPickFile,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("pick_apk_button")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("File Saya", maxLines = 1)
+                        Button(
+                            onClick = onPickFile,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("pick_apk_button")
+                        ) {
+                            Icon(Icons.Rounded.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Pilih File", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onPickDocument,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("pick_document_button")
+                        ) {
+                            Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Dokumen", maxLines = 1)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = onPickDocument,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("pick_document_button")
-                    ) {
-                        Text("Dokumen", maxLines = 1)
-                    }
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = onLoadSelfApk,
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .testTag("load_self_apk_button")
                     ) {
-                        Icon(Icons.Rounded.Android, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("APK Ini", maxLines = 1)
+                        Icon(Icons.Rounded.Android, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Inspeksi APK Sendiri (APK Forge)", maxLines = 1)
                     }
+                    Text(
+                        text = "Tip Samsung/Android 13+: Anda juga bisa membuka File Saya → Bagikan (Share) file APK ke APK Forge.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

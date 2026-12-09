@@ -1,11 +1,16 @@
 package com.example
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.core.content.IntentCompat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -101,17 +106,40 @@ private val FORGE_DESTINATIONS = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: ApkForgeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Configure Firebase App Check with launch intent before setContent or ViewModels
         configureAppCheck(this, intent)
 
+        handleIncomingIntent(intent)
+
         enableEdgeToEdge()
         setContent {
             ApkForgeTheme {
-                ApkForgeApp()
+                ApkForgeApp(viewModel = viewModel)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        val uri: Uri? = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+            else -> null
+        }
+        if (uri != null) {
+            viewModel.openUri(this, uri)
         }
     }
 }
@@ -127,11 +155,13 @@ fun ApkForgeApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    val getContentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            viewModel.openUri(context, uri)
+    val chooserLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.data?.let { uri ->
+                viewModel.openUri(context, uri)
+            }
         }
     }
 
@@ -238,9 +268,17 @@ fun ApkForgeApp(
                         composable(ROUTE_ARCHIVE) {
                             ArchiveScreen(
                                 uiState = uiState,
-                                onPickFile = { getContentLauncher.launch("*/*") },
+                                onPickFile = {
+                                    val inner = Intent(Intent.ACTION_GET_CONTENT).apply {
+                                        type = "*/*"
+                                        addCategory(Intent.CATEGORY_OPENABLE)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    chooserLauncher.launch(Intent.createChooser(inner, "Pilih Pengelola File"))
+                                },
                                 onPickDocument = { openDocumentLauncher.launch(arrayOf("*/*")) },
                                 onLoadSelfApk = { viewModel.loadSelfApk(context) },
+                                onDismissFileError = viewModel::dismissFileError,
                                 onTargetBaseNameChange = viewModel::updateTargetBaseName,
                                 onTargetExtensionChange = viewModel::updateTargetExtension,
                                 onSearchQueryChange = viewModel::updateEntrySearch,

@@ -122,6 +122,10 @@ class ApkForgeViewModel : ViewModel() {
         }
     }
 
+    fun dismissFileError() {
+        _uiState.update { it.copy(fileError = null) }
+    }
+
     private fun applyLoadedWorkspace(loaded: LoadedApkWorkspace) {
         val doc = loaded.manifestDocument
         val firstDex = loaded.session.dexFiles.firstOrNull()

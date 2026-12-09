@@ -32,24 +32,39 @@ object ApkArchiveManager {
         val tempFile = File(cacheDir, "active_workspace.bin")
 
         try {
-            val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+            var copied = context.contentResolver.openInputStream(uri)?.use { input ->
                 FileOutputStream(tempFile).use { output -> input.copyTo(output) }
                 true
             } ?: false
 
             if (!copied) {
-                context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                copied = context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
                     FileInputStream(pfd.fileDescriptor).use { input ->
                         FileOutputStream(tempFile).use { output -> input.copyTo(output) }
                     }
-                } ?: error("Gagal membuka berkas dari URI: $uri")
+                    true
+                } ?: false
+            }
+
+            if (!copied) {
+                context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { afd ->
+                    afd.createInputStream().use { input ->
+                        FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+                    }
+                    copied = true
+                }
+            }
+
+            if (!copied) {
+                error("Gagal membuka berkas dari URI: $uri")
             }
         } catch (e: SecurityException) {
             val msg = e.message.orEmpty()
             if (msg.contains("has no access to content://media/") || msg.contains("externalstorage")) {
                 error(
-                    "Sistem Android memblokir akses ke folder virtual Media/Terbaru ($msg). " +
-                        "Gunakan tombol 'File Saya' atau pilih file langsung dari folder Penyimpanan Internal / Download (bukan tab Terbaru)."
+                    "Pemilih sistem Android memblokir URI MediaStore ($msg). " +
+                        "Solusi: Buka aplikasi 'File Saya' (My Files) → tekan lama file APK → pilih 'Bagikan / Share' → pilih APK Forge, " +
+                        "atau pilih file langsung lewat folder Penyimpanan Internal / Download (bukan tab Terbaru)."
                 )
             }
             throw e
@@ -57,8 +72,9 @@ object ApkArchiveManager {
             val msg = e.message.orEmpty()
             if (msg.contains("has no access to content://media/")) {
                 error(
-                    "Sistem Android memblokir akses ke URI media tersebut. " +
-                        "Silakan pilih file langsung lewat menu File Saya / Download (bukan dari kategori Terbaru)."
+                    "Pemilih sistem Android memblokir URI MediaStore tersebut. " +
+                        "Solusi: Buka 'File Saya' (My Files) → Bagikan (Share) file APK ke APK Forge, " +
+                        "atau pilih file dari folder Penyimpanan Internal / Download."
                 )
             }
             throw e
